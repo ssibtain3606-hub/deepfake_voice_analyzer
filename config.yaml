@@ -1,0 +1,99 @@
+# Deep Fake Voice Analyzer Configuration
+# All audio, feature, model, training, evaluation, and inference settings live here.
+
+project:
+  name: "Deep Fake Voice Analyzer"
+  seed: 42
+  device: "auto" # "auto", "cpu", "cuda", or "mps"
+
+paths:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  splits_dir: "data/splits"
+  train_csv: "data/splits/train.csv"
+  val_csv: "data/splits/val.csv"
+  test_csv: "data/splits/test.csv"
+  checkpoints_dir: "checkpoints"
+  best_model_path: "checkpoints/best_model.pt"
+  figures_dir: "reports/figures"
+  history_path: "reports/training_history.csv"
+
+data:
+  # Supported extensions for inference and dataset validation
+  supported_extensions: [".wav", ".mp3", ".flac", ".ogg", ".m4a"]
+  # ASVspoof 2019 LA default folder structure under raw_data_dir
+  asvspoof_root: "data/raw/LA"
+  # Label convention: 0 = real (bonafide), 1 = fake (spoof)
+  label_names:
+    0: "Likely Real"
+    1: "Likely AI-Generated"
+  # Optional feature caching to disk (data/processed/) for faster training
+  cache_features: true
+  num_workers: 0
+  pin_memory: true
+
+audio:
+  sample_rate: 16000
+  duration_seconds: 4.0
+  min_duration_seconds: 0.1
+  trim_silence: true
+  trim_top_db: 25.0
+  # Sliding-window settings for clips longer than duration_seconds at inference
+  inference_window_hop_seconds: 2.0
+
+features:
+  # Main input feature: "log_mel" or "mfcc"
+  feature_type: "log_mel"
+  n_fft: 1024
+  hop_length: 256
+  win_length: 1024
+  n_mels: 128
+  f_min: 0.0
+  f_max: 8000.0
+  n_mfcc: 40
+  normalize_per_sample: true
+  norm_eps: 1.0e-6
+
+augmentation:
+  enabled: true
+  # Optional light Gaussian noise added to waveform during training
+  gaussian_noise_prob: 0.3
+  gaussian_noise_std: 0.005
+  # SpecAugment-style masking on extracted 2D spectrograms
+  freq_mask_prob: 0.5
+  freq_mask_param: 16
+  num_freq_masks: 1
+  time_mask_prob: 0.5
+  time_mask_param: 32
+  num_time_masks: 2
+
+model:
+  in_channels: 1
+  channels: [16, 32, 64, 128]
+  dropout: 0.4
+
+training:
+  epochs: 25
+  batch_size: 32
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  # Set to null to compute pos_weight automatically from train split (n_real / n_fake)
+  pos_weight: null
+  # ReduceLROnPlateau settings
+  lr_scheduler_factor: 0.5
+  lr_scheduler_patience: 3
+  lr_scheduler_min_lr: 1.0e-6
+  # Early stopping on validation loss
+  early_stopping_patience: 7
+  grad_clip_norm: 1.0
+  log_interval: 50
+
+evaluation:
+  # Default probability threshold for binary classification
+  threshold: 0.5
+  batch_size: 64
+  cross_dataset_name: "Secondary Dataset"
+
+inference:
+  checkpoint_path: "checkpoints/best_model.pt"
+  threshold: 0.3602

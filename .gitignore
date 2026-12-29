@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+conda/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datasets and cached features (do not commit large audio files)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/splits/*.csv
+!data/splits/.gitkeep
+data/own_voice/*
+!data/own_voice/.gitkeep
+
+# Model checkpoints (keep trained best_model.pt for cloud deployment)
+checkpoints/*.pt
+checkpoints/*.pth
+!checkpoints/best_model.pt
+!checkpoints/.gitkeep
+
+# Generated reports & temporary outputs
+reports/figures/*.png
+reports/figures/*.pdf
+!reports/figures/.gitkeep
+reports/*.csv
+reports/*.json
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
